@@ -1,0 +1,7 @@
+BUILD 13 — D1 DATABASE IDENTIFIED
+
+Recorded the owner-created Cloudflare D1 database mediafetch-analytics and its database ID in wrangler.toml. Updated the migration and Pages binding instructions. Automated tests check the database binding, migration schema, and Access deployment checklist.
+
+The D1 database exists in the owner account. Migrations have not yet been applied, the Pages D1 binding has not yet been configured, and Access remains unconfigured until the owner creates and tests the Access application.
+
+Social-platform downloads remain disabled. Sample media files are test assets only. No IP addresses, full submitted URLs, or raw User-Agent strings are stored.

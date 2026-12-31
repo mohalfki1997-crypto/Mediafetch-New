@@ -1,0 +1,16 @@
+MEDIAFETCH — BUILD 16
+
+Changes in this build:
+- Rebranded the visible header from the legacy Downly label to MediaFetch.
+- Added a native browser download action for direct media URLs hosted on the same origin as the MediaFetch site. This avoids server-side proxying of arbitrary URLs.
+- Kept external direct-media URLs as an open-original-source action because browsers generally do not honor cross-origin download attributes consistently.
+- Updated runtime build identifiers to 16.
+
+Important limitations:
+- This build does NOT extract or download media from YouTube, Facebook, Instagram, TikTok, or X.
+- It does NOT convert arbitrary remote media between MP4 and MP3.
+- Platform downloads require an authorized provider/API integration that explicitly permits the requested download. No DRM or access-control bypass is implemented.
+- D1 remains optional for the core static interface and sample downloads; analytics endpoints require the DB binding.
+
+Validation:
+- Run `npm test` from the project root.

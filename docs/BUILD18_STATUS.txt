@@ -1,0 +1,9 @@
+MEDIAFETCH BUILD 18 — SOCIAL PLATFORM ENGINE INTEGRATION
+- Added ./engine FastAPI service using yt-dlp and ffmpeg for public accessible URLs from YouTube, Facebook, Instagram, TikTok and X.
+- Added /inspect metadata and available format discovery.
+- Added /download MP4 best/1080/720/480/360 and MP3 conversion.
+- Pages Functions proxy platform inspect/download requests to MEDIA_ENGINE_URL.
+- Frontend adds user authorization confirmation and quality selection.
+- No cookies, login bypass, DRM circumvention, or private media access.
+- Engine is source-complete but NOT deployed; Cloudflare Pages must be configured with MEDIA_ENGINE_URL after deploying Docker service.
+- Real external downloads have not been verified in this build environment.

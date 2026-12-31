@@ -1,0 +1,8 @@
+# MediaFetch Engine runtime dependencies - exact pins for reproducible builds.
+#
+# yt-dlp is pinned deliberately: platform extractors change often, so this pin is the
+# unit that has to be refreshed. Update it on a schedule (see docs/SECURITY.md) and
+# re-run the engine test suite before promoting a new version.
+fastapi==0.170.8
+uvicorn[standard]==0.58.0
+yt-dlp==2026.12.12

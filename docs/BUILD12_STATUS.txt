@@ -1,0 +1,18 @@
+MEDIAFETCH BUILD 12 — RUNTIME READINESS
+
+Implemented in this build:
+- Public health endpoint checks D1 connectivity with SELECT 1.
+- Capabilities endpoint reflects live D1 availability rather than a hard-coded value.
+- Runtime endpoints do not expose database exception details.
+- Social-platform downloads remain explicitly disabled.
+- Analytics continues to store only event type, recognized platform, country code, and coarse device class.
+
+Not completed:
+- No Cloudflare account resources were created or modified.
+- D1 is not connected until the owner creates it, sets the database_id in wrangler.toml, and applies migrations.
+- Cloudflare Access is not configured by this source package. Protect /admin/* and /api/stats before deployment.
+- No social-platform media downloader or remote format conversion exists.
+
+Local verification:
+- 22 automated Node tests passed.
+- These tests use local mocks for D1; they do not prove connectivity to the user's Cloudflare account.

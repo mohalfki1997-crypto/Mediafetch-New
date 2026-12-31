@@ -1,0 +1,10 @@
+name = "mediafetch"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-12-26"
+
+# Create a D1 database in your Cloudflare account, then replace the placeholder.
+[[d1_databases]]
+binding = "DB"
+database_name = "mediafetch-analytics"
+database_id = "c69ce1e9-a880-43a2-bf94-d47e710e4614"
+migrations_dir = "migrations"

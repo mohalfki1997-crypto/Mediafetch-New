@@ -1,0 +1,51 @@
+MEDIAFETCH BUILD 19 - SOCIAL PLATFORM ENGINE (SECURED)
+
+This build adds a separate Python extraction service based on yt-dlp. It supports public, accessible media URLs from YouTube, Facebook, Instagram, TikTok and X when the extractor currently supports that URL. It does not use account cookies, bypass DRM, defeat private/login-only access, or circumvent platform access controls. Use only content you own or are authorized to download.
+
+PRIVATE AUTHENTICATION LAYER (NOW IMPLEMENTED)
+----------------------------------------------
+The engine is no longer an open service. Every endpoint except GET /health requires a shared secret that is also configured on the Cloudflare Pages deployment.
+
+  ENGINE_SHARED_SECRET   same value on Pages and on the engine, never in source control
+
+Two independent checks travel with every request:
+
+  Authorization: Bearer <ENGINE_SHARED_SECRET>          proves the caller knows the secret
+  X-MediaFetch-Signature: HMAC-SHA256 over "<timestamp>.<raw body>"
+  X-MediaFetch-Timestamp: unix seconds, rejected when older than 300 seconds
+
+The signature binds the exact request bytes to a timestamp, so a captured request cannot be replayed later or edited in transit. If ENGINE_SHARED_SECRET is not configured the engine fails closed with HTTP 503 and accepts nothing.
+
+GET /health stays public for platform health checks and returns only {"ok": true}. It exposes no version and no configuration. GET /health/details returns the yt-dlp version and requires authentication.
+
+RESOURCE LIMITS
+---------------
+  MAX_DOWNLOAD_BYTES         maximum media size, default 500 MB. Enforced WHILE downloading, not only after.
+  MAX_DURATION_SECONDS       maximum media duration, default 3600
+  RATE_LIMIT_INSPECT         requests per minute per client IP, default 30
+  RATE_LIMIT_DOWNLOAD        requests per minute per client IP, default 10
+  MAX_CONCURRENT_DOWNLOADS   simultaneous downloads per instance, default 2
+  MAX_BODY_BYTES             maximum request body size, default 8192
+  SIGNATURE_TOLERANCE_SECONDS accepted clock skew, default 300
+
+The temporary working directory is deleted after the response has been delivered, so a successful download no longer leaves files behind on disk.
+
+DEPLOYMENT
+----------
+Cloudflare Pages cannot host this Python/FFmpeg service. Deploy ./engine as a Docker service on a host that permits long-running media processing, then set the Pages environment variable MEDIA_ENGINE_URL to the service base URL (no trailing slash).
+
+Docker build: docker build -t mediafetch-engine ./engine
+Run: docker run --rm -p 8080:8080 -e ENGINE_SHARED_SECRET=<secret> mediafetch-engine
+Health: GET /health  (public, minimal)
+Authenticated diagnostics: GET /health/details
+Inspect: POST /inspect JSON {"url":"https://...","authorized":true} plus the Authorization and signature headers
+Download: POST /download JSON {"url":"https://...","format":"mp4","quality":"720","authorized":true} plus the Authorization and signature headers
+
+The container runs as an unprivileged user, the base image is pinned by digest and includes a HEALTHCHECK.
+
+TESTING
+-------
+  pip install -r requirements.txt -r requirements-dev.txt
+  python -m pytest tests -q
+
+MP3 conversion and MP4 merging require ffmpeg; the Dockerfile installs it. Instagram/Facebook/X/TikTok availability varies by public URL and platform changes. This is real extraction code, not a guarantee every link will work. No cookies or credentials are accepted. See docs/DEPLOYMENT_SECURE.md for the full deployment order.

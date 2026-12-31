@@ -1,0 +1,33 @@
+MEDIAFETCH — VERIFIED STATUS (2026-12-26)
+
+Implemented:
+- Arabic / English frontend.
+- URL validation and hostname recognition for YouTube, Facebook, Instagram, TikTok and X.
+- Direct-media extension classification only; no arbitrary remote URL fetching.
+- Two bundled, locally generated test assets: a 2-second H.264/AAC MP4 and an MP3 audio file.
+- Same-origin download links for these bundled test assets.
+- D1 event ingestion for page views, link checks and sample-download clicks.
+- Coarse analytics dimensions: Cloudflare country code and device class (mobile/tablet/desktop/unknown). No IP address, full URL, or raw user-agent is stored.
+- Aggregate stats API: totals, event types, platforms, countries and devices.
+
+Verified locally in this build:
+- Automated Node tests cover event validation, missing D1 binding, stored fields and analytics behavior.
+- MP4/MP3 remain bundled local samples, not social-platform downloads.
+
+Deployment requirements (not performed):
+1. Create a Cloudflare D1 database and set the real database_id in wrangler.toml.
+2. Apply migrations in order, including 0002_analytics_dimensions.sql.
+3. Configure Cloudflare Access to protect both the admin page and /api/stats before exposing the project.
+4. Deploy to Cloudflare Pages and test event persistence against the live D1 database.
+
+Not implemented / not verified:
+- Downloading media from YouTube, Facebook, Instagram, TikTok or X.
+- Converting arbitrary user-submitted URLs between MP4 and MP3.
+- A provider integration with explicit authorization to download user-owned media.
+- Admin authentication / Cloudflare Access configuration or production deployment.
+
+Do not expose /api/stats or the admin page publicly. Do not proxy arbitrary URLs through the Worker or bypass DRM, access controls or platform restrictions.
+
+BUILD 11
+- Admin dashboard now includes a seven-day event trend (zero-count days included).
+- /api/stats returns last_7_days. Protect /admin/* and /api/stats with Cloudflare Access before any public deployment.

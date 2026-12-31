@@ -1,0 +1,36 @@
+BUILD 13 — D1 CONNECTION AND DEPLOYMENT CHECKLIST
+
+This guide prepares the owner to connect Cloudflare D1. The owner created the D1 database in Cloudflare. This package records its name and ID; it has not yet applied migrations or configured the Pages binding.
+
+A. Create database
+- Run: npx wrangler login
+- Created in the owner account: mediafetch-analytics.
+- Its database ID is already recorded in wrangler.toml.
+- The Pages project binding still needs to be configured in the Cloudflare dashboard.
+
+B. Apply schema
+- Run: npx wrangler d1 migrations apply mediafetch-analytics --remote
+- Confirm migrations 0001_analytics.sql, 0002_analytics_dimensions.sql and 0003_rate_limits.sql all show as applied.
+
+C. Bind to Pages
+- In Cloudflare Dashboard, open Workers & Pages > your MediaFetch Pages project > Settings > Functions > D1 database bindings.
+- Add variable name DB and select mediafetch-analytics for the production environment.
+- Save and redeploy. Configure preview separately if needed.
+
+D. Protect administration BEFORE production
+- Create a Cloudflare Access self-hosted application for the site's hostname and cover /admin/* and /api/stats.
+- Allow only the administrator's verified email identity. Do not use a public/Everyone policy.
+- From a private browser session, verify both paths are blocked when signed out. Sign in as the administrator and verify both work.
+
+E. Verify runtime
+- GET /api/health must report analytics=connected.
+- GET /api/capabilities must report analytics=true.
+- Submit one test event through the site's normal interface and confirm the dashboard count changes.
+- If health reports not_configured or unavailable, do not claim analytics is live.
+
+Security/privacy
+- Analytics stores event type, allowlisted platform, country code, coarse device class and timestamp only. It does not store full IP addresses, full submitted URLs, or raw User-Agent strings.
+- Never put API tokens or passwords in wrangler.toml, source code, or chat.
+- The project package cannot configure the Pages binding or Cloudflare Access in the owner account automatically.
+
+Product limitations remain: social-platform media downloads and remote format conversion are disabled. Sample MP4/MP3 assets are only test files.

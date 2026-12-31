@@ -1,0 +1,15 @@
+MEDIAFETCH BUILD 17 — DIRECT MEDIA DOWNLOAD ENGINE
+
+Implemented:
+- New POST /api/download endpoint streams a remote direct media file to the browser as an attachment.
+- Supports direct MP4, WebM, MOV, M4V, MP3, M4A, AAC, OGG, WAV and FLAC URLs when the upstream server returns a matching media content type.
+- Enforces a 100 MB Content-Length ceiling, rejects redirects, rejects credential-bearing URLs, blocks common local/private IP ranges and local hostnames, and rejects social-platform page URLs rather than claiming to extract them.
+- Frontend now calls /api/download and triggers a browser download for eligible direct media URLs.
+- /api/capabilities reports direct_remote_media_download=true; social_platform_downloads remains false.
+
+Not implemented:
+- Extraction from YouTube, Facebook, Instagram, TikTok or X page URLs.
+- Audio/video transcoding or quality selection.
+- OAuth / official provider API integrations.
+
+Use only media you own or are authorized to download. This endpoint is a direct-file relay, not a social-media extractor. Files without Content-Length may exceed the stated limit; deployments should add streaming byte-count enforcement before broad public release.

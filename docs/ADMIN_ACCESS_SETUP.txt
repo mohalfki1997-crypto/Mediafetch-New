@@ -1,0 +1,55 @@
+MEDIAFETCH — ADMIN ACCESS SETUP
+
+The admin page is at /admin/ and reads /api/stats.
+
+WHAT CHANGED IN THE SECURED BUILD
+---------------------------------
+This build now enforces administrative access inside the application code, so the
+dashboard is no longer public by default:
+
+  - /admin/* is gated by functions/admin/[[path]].js and /api/stats is gated by
+    functions/api/stats.js. Both require a valid administrative credential.
+  - If neither mechanism below is configured, both refuse the request with
+    HTTP 503 admin_auth_not_configured. They never fall back to open access.
+  - The dashboard HTML contains no data on its own; every figure is fetched from
+    /api/stats, which applies the same check. The sensitive surface is protected twice.
+
+TWO SUPPORTED MECHANISMS (configure one, or both)
+---------------------------------------------------
+A. Cloudflare Access (recommended - keeps the existing sign-in workflow)
+   1. In Cloudflare Zero Trust, create an Access application for your MediaFetch
+      site's hostname.
+   2. Add path coverage for /admin/* and /api/stats.
+   3. Create an Allow policy for only the administrator's verified email identity.
+      Do not use a broad Everyone policy.
+   4. Set the Pages secrets CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD.
+   5. Sign in as the allowed administrator and verify that /admin/ loads and the
+      stats API responds.
+
+B. Static admin token (for API clients, or a deployment without Cloudflare Access)
+   1. Set the Pages secret ADMIN_API_TOKEN to a long random value.
+      Generate one with:  openssl rand -base64 48
+   2. Send it as the X-Admin-Token header, or set the mf_admin cookie
+      (HttpOnly; Secure; SameSite=Strict) for browser use.
+
+VERIFICATION (run these after every change)
+--------------------------------------------
+  1. Signed out, in a private window: /admin/ must not show the dashboard and
+     /api/stats must not return JSON. Expect 401 or 503.
+  2. Signed in as the administrator: /admin/ loads and the stats API responds.
+  3. From a foreign Origin, POST /api/event must be refused with 403.
+
+KEEP D1 SETUP SEPARATE
+----------------------
+  - Replace the database_id placeholder in wrangler.toml, create the D1 database,
+    bind it as DB, and apply migrations 0001, 0002 and 0003.
+  - Migration 0003_rate_limits.sql is required for the durable rate limiter.
+
+IMPORTANT
+---------
+  - The dashboard reports event totals, not unique people or completed downloads.
+  - IP addresses remain uncollected; no schema change stores them.
+  - The rate limiter inside a Pages Function is per isolate. Add Cloudflare WAF
+    rate limiting rules for a global ceiling. See docs/DEPLOYMENT_SECURE.md.
+  - See docs/SECURITY_REPORT.md for the full findings and docs/DEPLOYMENT_SECURE.md
+    for the deployment order.
